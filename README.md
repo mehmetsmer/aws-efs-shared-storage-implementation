@@ -11,6 +11,41 @@ The goal was to architect a storage solution that ensures **High Availability (H
 * **Security Groups:** Network traffic isolation and access control.
 * **VPC & Subnets:** Multi-AZ network configuration.
 
+```mermaid
+graph TD
+    subgraph VPC [VPC Cloud Network]
+        style VPC fill:#f9f9f9,stroke:#333,stroke-width:2px
+        
+        subgraph AZ1 [Availability Zone A]
+            style AZ1 fill:#e1f5fe,stroke:#0277bd,stroke-dasharray: 5 5
+            EC2_A[🖥️ EC2 Server A]
+            MT_A[🔗 Mount Target A]
+        end
+
+        subgraph AZ2 [Availability Zone B]
+            style AZ2 fill:#e1f5fe,stroke:#0277bd,stroke-dasharray: 5 5
+            EC2_B[🖥️ EC2 Server B]
+            MT_B[🔗 Mount Target B]
+        end
+
+        EFS[🗄️ Amazon EFS File System]
+        style EFS fill:#ff9900,stroke:#e65100,stroke-width:2px,color:white
+    end
+
+    %% Connections
+    EC2_A -- "NFS Traffic (Port 2049) / TLS" --> MT_A
+    EC2_B -- "NFS Traffic (Port 2049) / TLS" --> MT_B
+    
+    MT_A -.-> EFS
+    MT_B -.-> EFS
+
+    %% Security Group Logic
+    SG_NOTE[🛡️ Security Group Chaining: <br/>Allowed traffic from Web_Server_SG only]
+    style SG_NOTE fill:#fff3e0,stroke:#ffb74d,stroke-dasharray: 5 5
+    
+    SG_NOTE -.-> MT_A
+    SG_NOTE -.-> MT_B
+```
 ## 🛠️ Implementation Steps
 
 ### 1. Security & Network Isolation
@@ -54,3 +89,5 @@ To validate the shared storage architecture, I performed **data consistency chec
 * **Stateless Architecture:** Successfully decoupled storage from compute. This allows EC2 instances to be terminated or replaced without data loss, as all state is persisted in EFS.
 * **Security Group Chaining:** Mastered the concept of referencing **Security Group IDs** rather than IP addresses. This enhances security and reduces maintenance overhead.
 * **Multi-AZ Resilience:** Demonstrated how Amazon EFS provides high availability by allowing concurrent access from multiple Availability Zones, ensuring business continuity during AZ failures.
+
+
